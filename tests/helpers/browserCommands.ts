@@ -15,6 +15,7 @@ import type { WindowAsk, wiredHomeUpdates as WiredHomeUpdates } from "./homeUpda
 import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
 import type * as LetGoCardTrace from "./letGoCardTrace";
 import { processorShare } from "./loadClock";
+import { pageGuardCopies } from "./pageGuardCopies";
 import type * as UbuntuNowTrace from "./ubuntuNowTrace";
 
 /**
@@ -505,6 +506,7 @@ export const browserCommands = {
   seededHome,
   layoutReadings,
   firstmateIdleReadings,
+  pageGuardCopies,
   loadReading,
   holdCommandProcess,
   holdBootLine,
