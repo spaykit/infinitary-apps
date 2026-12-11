@@ -112,7 +112,7 @@ export type ReportFacts =
        * finished work whose own note is still on their screen, after whose
        * reading the first mate closes the task.
        */
-      answerUp?: "saved" | "card";
+      answerUp?: "saved" | "card" | "aside";
       /** The report declared that the Firstmate must act, and what on (FI3-710). */
       needsFirstmate?: string;
       /**
@@ -330,12 +330,15 @@ Host record, or host fix absent from the running app: spawn_crewmate branch_from
 export const FINISHED_REPORT_WORDS = "It declared its work finished";
 
 /** What a report's finish says: an answer still up names where it waits, never that nothing is left. */
-function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" }): string {
+function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" | "aside" }): string {
   // i18n-exempt: served to the first mate in a report wake, stays English
   const lead = facts.finished ? `${FINISHED_REPORT_WORDS}; its` : "Its";
   if (facts.answerUp === "saved")
     // i18n-exempt: served to the first mate in a report wake, stays English
     return ` ${lead} saved answer waits for the captain's Done in its record, which closes the task.`;
+  if (facts.answerUp === "aside")
+    // i18n-exempt: served to the first mate in a report wake
+    return ` ${lead} note is put aside; once the captain reads it, you close the task.`;
   if (facts.answerUp === "card")
     // i18n-exempt: served to the first mate in a report wake, stays English
     return ` ${lead} note is still on the captain's screen; once they read it, you close the task.`;
@@ -513,6 +516,7 @@ function cardsText(cards: WakeCard[]): string {
 function midTurnText(cards: WakeCard[], unseenWait?: string): string {
   // A declared wait with nothing up is the first mate's to surface; a
   // held merge note may never show at the end of the crewmate's turn.
+  // i18n-exempt: a wake served only to the first mate
   if (unseenWait) return " Its crewmate's turn goes on after this report.";
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return cards.length === 0
