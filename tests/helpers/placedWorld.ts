@@ -121,15 +121,16 @@ export async function stopPlacedModel(): Promise<void> {
 }
 
 /**
- * Waits until `holds`, with no vitest wait, so a browser test's trace can
- * build this world in its Node process; as long as `expect.poll` waits.
+ * Waits until `holds` as long as `expect.poll` waits: in a test, its test's
+ * budget counted on the worker's load clock (`waitWindow.ts`), so a runner
+ * too busy to schedule the worker never ends the wait; outside a test, where
+ * `expect.poll` refuses to run, as when a browser test's trace builds this
+ * world in its Node process, vitest's one second.
  */
-async function until(holds: () => boolean, what: string, ms = 1_000): Promise<void> {
-  const by = Date.now() + ms;
-  while (!holds()) {
-    if (Date.now() > by) throw new Error(`Timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
+async function until(holds: () => boolean, what: string): Promise<void> {
+  await vi.waitFor(() => {
+    if (!holds()) throw new Error(`Timed out waiting for ${what}`);
+  });
 }
 
 /** What the model does on one request: call tools, answer, or answer once a test lets it. */
